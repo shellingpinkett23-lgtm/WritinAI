@@ -15,42 +15,64 @@ jobs:
     timeout-minutes: 25
     defaults:
       run:
-        shell: bash
+        shell: bash --noprofile --norc -eo pipefail {0}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Проверка Compose и сборка образа
+      - name: Проверка Compose и сборка
         run: |
-          set -o pipefail
           mkdir -p artifacts
-          docker compose --profile check config --quiet
+          docker compose --profile check config --quiet 2>&1 | tee artifacts/compose.log
           docker compose build demo 2>&1 | tee artifacts/build.log
+
+      - name: Зависимости и PyTorch CPU
+        run: |
+          docker compose run --rm -T demo python -m pip check 2>&1 | tee artifacts/pip.log
+          docker compose run --rm -T demo python -c "import torch; print(torch.__version__); assert torch.version.cuda is None" 2>&1 | tee artifacts/cpu.log
 
       - name: Тесты
         run: |
-          set -o pipefail
           docker compose run --rm -T tests 2>&1 | tee artifacts/tests.log
           grep -Eq '^Ran [1-9][0-9]* tests? in ' artifacts/tests.log
 
-      # Отдельный процесс проверяет обучение, загрузку весов и продолжение с нужной эпохи.
-      - name: Сквозная проверка модели
+      - name: Продолжение обучения
         run: |
-          set -o pipefail
           docker compose run --rm -T smoke 2>&1 | tee artifacts/smoke.log
-          grep -q 'SYNTHETIC smoke OK' artifacts/smoke.log
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          lines = Path("artifacts/smoke.log").read_text().splitlines()
+          report, = [json.loads(s.removeprefix("SYNTHETIC smoke OK ")) for s in lines if s.startswith("SYNTHETIC smoke OK ")]
+          assert report["resumed"] is True and report["checkpoint"]["epoch"] == 4
+          PY
 
-      - name: Генерация на искусственных штрихах
+      - name: Два запуска демо
         run: |
-          set -o pipefail
-          docker compose up --build --exit-code-from demo demo 2>&1 | tee artifacts/demo.log
-          for run in output/demo/run-*; do
-            test -s "$run/generated.svg"
-            test -s "$run/generated.json"
-            test -s "$run/comparison.svg"
-            test -s "$run/metrics.json"
+          shopt -s nullglob
+          docker compose up --build 2>&1 | tee artifacts/demo.log
+          first=(output/demo/run-*)
+          test "${#first[@]}" -eq 1
+          sha256sum "${first[0]}"/{generated.svg,generated.json,comparison.svg,metrics.json} > "$RUNNER_TEMP/first.sha256"
+          docker compose up --build --exit-code-from demo demo 2>&1 | tee artifacts/repeat.log
+          sha256sum --check "$RUNNER_TEMP/first.sha256"
+          runs=(output/demo/run-*)
+          test "${#runs[@]}" -eq 2
+          test -w output/demo
+          for run in "${runs[@]}"; do
+            test -w "$run"
+            for file in generated.svg generated.json comparison.svg metrics.json; do
+              test -s "$run/$file"
+              test -r "$run/$file"
+            done
           done
+
+      - name: Остановка
+        if: always()
+        run: |
+          mkdir -p artifacts
+          docker compose down --remove-orphans 2>&1 | tee artifacts/down.log
 
       - name: Логи и пример
         if: always()
@@ -58,11 +80,17 @@ jobs:
         with:
           name: writinai-example
           path: |
-            artifacts/*.log
-            output/demo/run-*/*.svg
-            output/demo/run-*/*.json
+            artifacts/compose.log
+            artifacts/build.log
+            artifacts/pip.log
+            artifacts/cpu.log
+            artifacts/tests.log
+            artifacts/smoke.log
+            artifacts/demo.log
+            artifacts/repeat.log
+            artifacts/down.log
+            output/demo/run-*/generated.svg
+            output/demo/run-*/generated.json
+            output/demo/run-*/comparison.svg
+            output/demo/run-*/metrics.json
           retention-days: 7
-
-      - name: Остановка
-        if: always()
-        run: docker compose down --remove-orphans
