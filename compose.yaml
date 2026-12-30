@@ -1,0 +1,22 @@
+services:
+  demo:
+    image: writinai:local
+    pull_policy: build
+    platform: linux/amd64
+    build: .
+    volumes:
+      - ./output/demo:/app/output/demo
+
+  tests:
+    image: writinai:local
+    pull_policy: never
+    platform: linux/amd64
+    profiles: [check]
+    command: ["python", "-m", "unittest", "discover", "-v"]
+
+  smoke:
+    image: writinai:local
+    pull_policy: never
+    platform: linux/amd64
+    profiles: [check]
+    command: ["python", "smoke_ml.py"]

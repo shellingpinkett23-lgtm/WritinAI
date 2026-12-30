@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Проверка Compose и сборка образа
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          docker compose --profile check config --quiet
+          docker compose build demo 2>&1 | tee artifacts/build.log
+
+      - name: Тесты
+        run: |
+          set -o pipefail
+          docker compose run --rm -T tests 2>&1 | tee artifacts/tests.log
+          grep -Eq '^Ran [1-9][0-9]* tests? in ' artifacts/tests.log
+
+      # Отдельный процесс проверяет обучение, загрузку весов и продолжение с нужной эпохи.
+      - name: Сквозная проверка модели
+        run: |
+          set -o pipefail
+          docker compose run --rm -T smoke 2>&1 | tee artifacts/smoke.log
+          grep -q 'SYNTHETIC smoke OK' artifacts/smoke.log
+
+      - name: Генерация на искусственных штрихах
+        run: |
+          set -o pipefail
+          docker compose up --build --exit-code-from demo demo 2>&1 | tee artifacts/demo.log
+          for run in output/demo/run-*; do
+            test -s "$run/generated.svg"
+            test -s "$run/generated.json"
+            test -s "$run/comparison.svg"
+            test -s "$run/metrics.json"
+          done
+
+      - name: Логи и пример
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: writinai-example
+          path: |
+            artifacts/*.log
+            output/demo/run-*/*.svg
+            output/demo/run-*/*.json
+          retention-days: 7
+
+      - name: Остановка
+        if: always()
+        run: docker compose down --remove-orphans

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WritinAI · Разметка</title>
+<link rel="icon" href="data:,">
+<style nonce="__CSP_NONCE__">
+:root{--ink:#172e33;--muted:#556a6d;--teal:#086760;--mint:#e1f3eb;--line:#d5dfdd;--paper:#fff;--amber:#98580d}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#eff3f2;font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+button,select,textarea,input{font:inherit;color:inherit;accent-color:var(--teal)}
+button,select,textarea{background:white;border:1px solid #c9d5d3;border-radius:7px;min-height:34px;padding:5px 10px}
+button{font-weight:550;white-space:nowrap;cursor:pointer}
+button:hover:enabled,select:hover:enabled{background:#e8f4f0;border-color:var(--teal)}
+button:disabled,select:disabled{opacity:.48;cursor:default}
+button.primary{background:var(--teal);color:white;border-color:var(--teal)}
+button.primary:hover:enabled{background:#06544f}
+:focus-visible{outline:2px solid #149e92;outline-offset:1px}
+select{max-width:100%;min-width:0;cursor:pointer}
+h1,h2,p{margin:0}h1{font-size:17px;font-weight:650;letter-spacing:-.4px}
+h2{font-size:16px;letter-spacing:-.2px}
+small,.small,.sub{font-size:12px;color:var(--muted)}
+.row,header,.bar{display:flex;align-items:center;gap:8px;min-width:0}
+.grow{flex:1;min-width:0}
+[hidden]{display:none!important}
+#app{display:flex;flex-direction:column;height:100dvh}
+header{background:#f9fbfa;border-bottom:1px solid var(--line);padding:12px 18px;gap:14px}
+.brand{display:flex;align-items:center;gap:9px;padding-right:14px;border-right:1px solid var(--line)}
+.brand svg{height:31px;width:31px}
+#doc{width:100%;max-width:570px}
+#pg{min-width:60px}
+.pageJump{gap:4px}
+.pageJump button,.tools button{min-width:35px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,31vw,440px);gap:14px;padding:14px;min-height:0;flex:1}
+section,aside{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:11px;min-width:0;overflow:hidden}
+.bar{padding:9px 13px;border-bottom:1px solid var(--line);justify-content:space-between;flex-wrap:wrap}
+.tools{gap:5px}
+#scale{font-size:13px;font-variant-numeric:tabular-nums;min-width:48px;text-align:center}
+.check{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.check input{width:15px;height:15px}
+#desk{flex:1;position:relative;overflow:hidden;background:white}
+#desk canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#desk.pan canvas{cursor:grabbing}
+.hints{padding:8px 13px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;background:#fbfcfc}
+aside{overflow:auto}
+.form{display:grid;gap:10px;padding:15px}
+#selection{display:flex;align-items:center;justify-content:center;position:relative;background:#f6f9f8;border-radius:7px;min-height:86px}
+#preview{width:100%;height:86px;display:block}
+#empty{position:absolute;max-width:86%;text-align:center;pointer-events:none}
+#status{color:var(--teal);font-size:13px;font-weight:600;text-align:left;background:none;border:0;padding:0;min-height:22px}
+#ids{display:flex;flex-wrap:wrap;gap:4px;max-height:105px;overflow:auto}
+#ids button{padding:3px 6px;font-size:12px;min-height:27px}
+#ids button.translucent{background:#fff5e0;color:#7a4918}
+#level{flex:1}
+#label{width:100%;resize:vertical;min-height:52px;max-height:24vh;line-height:1.35;padding:9px}
+#save,#draft{min-height:38px;flex:1}
+#delete{color:#933528}
+#note,#aligned{background:#fff5e0;border-radius:7px;padding:9px 11px;font-size:13px;color:#794313;overflow-wrap:anywhere}
+#aligned{background:var(--mint);color:#144e43}
+#source{white-space:pre-wrap;max-height:78px;overflow:auto;display:block}
+.tabs{display:flex;background:#f6f9f8;padding:4px;margin:0 15px;gap:4px;border-radius:8px}
+.tabs button{background:transparent;flex:1;border:1px solid transparent;color:var(--muted);font-size:13px}
+.tabs button[aria-pressed=true]{background:white;color:var(--teal);border-color:#dbe5e1;box-shadow:0 1px 3px #1233}
+#filterRow{padding:8px 15px;justify-content:space-between;flex-wrap:wrap}
+#filter{font-size:13px;min-height:31px}
+#list{border-top:1px solid var(--line);overflow:auto;min-height:135px;flex:1;scrollbar-width:thin}
+.entry{display:flex;text-align:left;width:100%;align-items:center;gap:10px;padding:10px 15px;border:0;border-bottom:1px solid #e8eeed;border-radius:0;font-size:14px;font-weight:500;white-space:normal}
+.entry.active{background:#eaf5f3;box-shadow:inset 3px 0 var(--teal)}
+.entry .tag{font-size:11px;letter-spacing:.1px;border-radius:5px;padding:4px 7px;background:#fff3dc;color:var(--amber);flex-shrink:0}
+.entry .ok{background:var(--mint);color:var(--teal)}
+.entry strong,.entry .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry strong{font-weight:570}
+#list p{padding:18px 15px;color:var(--muted);font-size:13px}
+#message{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);border-radius:10px;background:#153e3b;color:white;padding:11px 16px;max-width:min(580px,94vw);box-shadow:0 4px 24px #172e3333;z-index:5;overflow-wrap:anywhere}
+#message.error{background:#893326}
+dialog{max-width:min(92vw,550px);padding:22px;border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+dialog::backdrop{background:#122d3370}dialog p{margin:12px 0}kbd{background:#eff3f2;padding:1px 5px;border-radius:4px}
+@media (max-width:1040px){header{gap:8px;padding:9px 12px}.brand{border:0;padding:0}.brand h1,.bar .caption{display:none}main{gap:8px;padding:8px}.hints{font-size:11px}}
+@media (max-height:760px){#selection{min-height:60px}#preview{height:60px}.form{gap:7px;padding:11px}.tabs{margin:0 11px}}
+@media (max-width:760px){#app{height:auto;min-height:100dvh}header{flex-wrap:wrap}.brand{display:none}#doc{flex-basis:100%;max-width:none}main{grid-template-columns:1fr}#desk{min-height:55dvh}#list{max-height:45dvh}.bar{padding:7px}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#086760"/><path d="M5 22C13 20 24 6 19 6C15 6 10 20 12 23C14 26 20 14 21 16S19 22 26 20" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>
+    <h1>WritinAI</h1>
+  </div>
+  <select id="doc" class="grow" aria-label="Документ"></select>
+  <div class="row pageJump">
+    <button id="prev" title="Предыдущая страница">←</button>
+    <label for="pg" class="small">Стр.</label>
+    <select id="pg" aria-label="Страница"></select>
+    <button id="next" title="Следующая страница">→</button>
+  </div>
+  <div class="grow"></div>
+  <button id="undo" disabled title="Отменить последнее сохранение или удаление">↶ Отменить</button>
+  <button id="help">Справка</button>
+</header>
+<main>
+<section>
+  <div class="bar">
+    <div class="row tools">
+      <button id="minus" aria-label="Уменьшить">−</button><span id="scale"></span><button id="plus" aria-label="Увеличить">+</button>
+      <button id="fit">Вся страница</button><button id="focus" disabled title="Приблизить выбранные штрихи">К выделению</button>
+    </div>
+    <label class="check"><input id="boxes" type="checkbox" checked>Рамки меток</label>
+    <span class="caption small" id="count"></span>
+  </div>
+  <div id="desk"><canvas id="ink"></canvas><canvas id="overlay" aria-label="Выделение штрихов на странице"></canvas></div>
+  <div class="hints">Рамка выделяет по центру штриха · Щелчок меняет один штрих · Shift добавляет · Alt убирает · Колесо меняет масштаб · Правая кнопка двигает лист</div>
+</section>
+<aside>
+  <div class="form">
+    <div class="row"><h2 class="grow" id="formTitle">Новая метка</h2><button id="clear" title="Снять выделение и выйти из правки (Esc)">Сбросить</button></div>
+    <div id="aligned" hidden><div class="row"><b class="grow">Выравнивание</b><button id="stop">Завершить</button></div><span id="source"></span><span id="progress"></span></div>
+    <div id="selection"><canvas id="preview"></canvas><span class="small" id="empty">Выделите знак на листе или откройте подсказку из списка</span></div>
+    <div class="row"><button id="status" class="grow" aria-expanded="false" aria-controls="ids">Выбрано штрихов — 0</button><button id="align" hidden>По символам</button><button id="delete" hidden>Удалить</button></div>
+    <div id="ids" hidden></div>
+    <div id="note" hidden></div>
+    <div class="row"><label for="level">Тип разметки</label><select id="level"></select></div>
+    <textarea id="label" rows="2" placeholder="Точный символ, текст или LaTeX" aria-label="Подпись"></textarea>
+    <div class="row"><button id="draft" title="Сохранить без подтверждения">В черновики</button><button id="save" class="primary" title="Проверено вручную (Ctrl+Enter)">Подтвердить</button></div>
+  </div>
+  <div class="tabs">
+    <button id="manual" aria-pressed="true">Метки</button>
+    <button id="hints" aria-pressed="false">Подсказки</button>
+  </div>
+  <div class="row" id="filterRow"><select id="filter" aria-label="Тип в списке"><option value="">Все типы</option></select>
+    <label class="check"><input id="uncertain" type="checkbox"><span id="filterLabel">Черновики</span></label>
+  </div>
+  <div id="list"></div>
+</aside>
+</main>
+</div>
+<div role="status" id="message" hidden></div>
+<dialog id="guide">
+  <h2>Разметка страницы</h2>
+  <p>Потяните рамку вокруг знака. Для точки или буквы из нескольких частей уточните выбор одиночными щелчками. Сверьте его с миниатюрой справа. Нажмите на счётчик штрихов, чтобы убрать лишний штрих по номеру. Перемещайте лист правой кнопкой или удерживая пробел.</p>
+  <p>Введите подпись и выберите тип. Сохраните сомнительное в черновики. Нажмите <b>Подтвердить</b> только после сверки всей группы. Для обучения подходят подтверждённые одиночные символы.</p>
+  <p>Подсказки дают только геометрию. Нажмите на группу для просмотра. Сложные выражения оставляйте целой формулой. Для подписанного слова откройте метку и нажмите <b>По символам</b>, чтобы вручную отметить изолированные буквы. Слитный штрих нельзя разделить автоматически.</p>
+  <p><kbd>Esc</kbd> сбрасывает выбор, <kbd>Ctrl+Enter</kbd> подтверждает. <kbd>Ctrl+Z</kbd> вне поля ввода отменяет последнюю запись или удаление, в том числе на другой странице.</p>
+  <p>Сохранение записывает изменения на диск. Набранный текст без сохранения останется только во вкладке. Для выхода закройте вкладку и нажмите Ctrl+C в терминале.</p>
+  <button class="primary" id="closeHelp">Понятно</button>
+</dialog>
+<script nonce="__CSP_NONCE__">
+"use strict";
+const $ = id => document.getElementById(id);
+const levels = {char:"Символ", word:"Слово", line:"Строка", formula:"Формула", fragment:"Фрагмент"};
+for (const [k,v] of Object.entries(levels)) {
+  $("level").add(new Option(v,k));
+  $("filter").add(new Option(v,k));
+}
+let docs, doc, page, version, records=[], suggestions=[], strokes=[], strokeMap=new Map();
+let selected=new Set(), edit=null, source=null, hint=null, hover=null;
+let hintMode=false, dirty=false, busy=false, action=null, space=false;
+let view={x:0,y:0,s:1}, base=1, W=0, H=0, dpr=1, timer, frame=0;
+function message(text,error=false,delay=3300) {
+  clearTimeout(timer);
+  $("message").className=error?"error":"";
+  $("message").textContent=text;
+  $("message").hidden=false;
+  if(delay) timer=setTimeout(()=>$("message").hidden=true,delay);
+}
+async function call(route,body={}) {
+  const response=await fetch("/"+route,{method:"POST",headers:{
+    "Content-Type":"application/json","X-Editor-Key":location.pathname.slice(1)
+  }, body:JSON.stringify(body)});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||"Ошибка сохранения");
+  return data;
+}
+async function task(fn) {
+  if(busy) return;
+  busy=true;
+  $("app").inert=true;
+  message("Загрузка…",false,0);
+  try {
+    await fn();
+    if($("message").textContent==="Загрузка…") $("message").hidden=true;
+  } catch(e) {
+    if(doc) pickers();
+    message(e.message||"Нет соединения с редактором. Проверьте терминал.",true,8500);
+  } finally {busy=false;$("app").inert=false;space=false}
+}
+function pickers() {
+  $("doc").value=doc;
+  $("pg").replaceChildren(...docs.get(doc).map(n=>new Option(n,n)));
+  $("pg").value=page;
+  $("prev").disabled=$("pg").selectedIndex===0;
+  $("next").disabled=$("pg").selectedIndex===docs.get(doc).length-1;
+}
+function state(data) {
+  version=data.version; records=data.records;
+  $("undo").disabled=!data.undo;
+  $("manual").textContent="Метки · "+records.length;
+  $("hints").textContent="Подсказки · "+suggestions.length;
+}
+async function openPage(d,p) {
+  const data=await call("page",{document:d,page:p});
+  doc=d; page=p; strokes=data.strokes; suggestions=data.suggestions;
+  for(const s of strokes) {
+    s.b=box(s.points);
+    s.diameter=s.points.reduce((m,p)=>Math.max(m,p[2]),0)*(s.page_scale||1);
+  }
+  strokeMap=new Map(strokes.map(s=>[s.stroke_id,s]));
+  state(data); pickers();
+  $("count").textContent="Штрихов · "+strokes.length;
+  $("list").scrollTop=0;
+  source=null; action=null; reset(); fit();
+}
+function discard() {return !dirty || confirm("Сбросить несохранённые изменения?")}
+function go(d,p) {
+  if(!discard()) return pickers();
+  task(()=>openPage(d,p));
+}
+$("doc").onchange=()=>go($("doc").value,docs.get($("doc").value)[0]);
+$("pg").onchange=()=>go(doc,Number($("pg").value));
+$("prev").onclick=()=>go(doc,docs.get(doc)[$("pg").selectedIndex-1]);
+$("next").onclick=()=>go(doc,docs.get(doc)[$("pg").selectedIndex+1]);
+$("help").onclick=()=>$("guide").showModal();
+$("closeHelp").onclick=()=>$("guide").close();
+function box(points) {
+  let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
+  for(const [x,y] of points) {a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+  return [a,b,c,d];
+}
+function bounds(items) {
+  const pts=[];
+  for(const {b:[x,y,r,t]} of items) pts.push([x,y],[r,t]);
+  return box(pts);
+}
+function center([a,b,c,d],w,h,pad,limit=1e5) {
+  const s=Math.max(.00001,Math.min(limit,(w-pad*2)/Math.max(c-a,1),(h-pad*2)/Math.max(d-b,1)));
+  return {x:(w-s*(a+c))/2,y:(h-s*(b+d))/2,s};
+}
+function fit() {
+  if(!strokes.length || W<2) return;
+  view=center(bounds(strokes),W,H,24); base=view.s; paint();
+}
+function focus(ids) {
+  const found=ids.map(i=>strokeMap.get(i)).filter(Boolean);
+  if(!found.length) return;
+  view=center(bounds(found),W,H,Math.min(90,W/6,H/6),base*13);paint();
+}
+function zoom(f,x=W/2,y=H/2) {
+  const s=Math.max(base*.4,Math.min(base*100,view.s*f));
+  view={x:x-(x-view.x)*s/view.s,y:y-(y-view.y)*s/view.s,s}; paint();
+}
+$("plus").onclick=()=>zoom(1.35);
+$("minus").onclick=()=>zoom(1/1.35);
+$("fit").onclick=fit;
+$("focus").onclick=()=>focus([...selected]);
+$("boxes").onchange=overlay;
+function context(id,w,h) {
+  const c=$(id);
+  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)) {
+    c.width=Math.round(w*dpr); c.height=Math.round(h*dpr);
+  }
+  const ctx=c.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  return ctx;
+}
+function ink(ctx,stroke,v,accent=null) {
+  const {points,color,page_scale=1}=stroke;
+  const [r,g,b,a=1]=color;
+  const style=accent ? "rgba(11,103,207,"+Math.max(.24,a)+")" : "rgba("+[r*255,g*255,b*255,a].join(",")+")";
+  ctx.fillStyle=style;
+  // Один контур на штрих сохраняет прозрачность при перекрытии сегментов.
+  ctx.beginPath();
+  let prev;
+  for(const [xx,yy,w] of points) {
+    const x=v.x+xx*v.s,y=v.y+yy*v.s,rad=Math.max(.47,w*page_scale*v.s/2)+(accent ? .8 : 0);
+    ctx.moveTo(x+rad,y);ctx.arc(x,y,rad,0,2*Math.PI);
+    if(prev) {
+      const [px,py,pr]=prev,dx=x-px,dy=y-py,len=Math.hypot(dx,dy);
+      if(len>0) {
+        const nx=-dy/len,ny=dx/len;
+        ctx.moveTo(px+nx*pr,py+ny*pr);ctx.lineTo(px-nx*pr,py-ny*pr);
+        ctx.lineTo(x-nx*rad,y-ny*rad);ctx.lineTo(x+nx*rad,y+ny*rad);ctx.closePath();
+      }
+    }
+    prev=[x,y,rad];
+  }
+  ctx.fill();
+}
+function paint() {
+  if(frame) return;
+  frame=requestAnimationFrame(()=>{
+    frame=0;
+    const c=context("ink",W,H), {x,y,s}=view;
+    for(const stroke of strokes) {
+      const [a,b,r,t]=stroke.b;
+      if(r*s+x < -20 || a*s+x>W+20 || t*s+y < -20 || b*s+y>H+20) continue;
+      ink(c,stroke,view);
+    }
+    $("scale").textContent=Math.round(100*s/base)+"%";
+    overlay();
+  });
+}
+function overlay() {
+  const c=context("overlay",W,H);
+  function rect(b,color,size=1,dash=[]) {
+    if(!b) return;
+    const [x,y,r,t]=b;
+    c.lineWidth=size;c.strokeStyle=color;c.setLineDash(dash);
+    c.strokeRect(x*view.s+view.x-3,y*view.s+view.y-3,(r-x)*view.s+6,(t-y)*view.s+6);
+  }
+  if($("boxes").checked) for(const a of records) rect(a.bbox,a.verified?"#11805b99":"#ba710899",1,a.verified?[]:[4,3]);
+  if(source) rect(source.bbox,"#126b58",2,[6,3]);
+  if(hover) rect(hover.bbox,"#da6817",2);
+  for(const s of strokes) if(selected.has(s.stroke_id)) ink(c,s,view,true);
+  if(action?.kind==="select") {
+    const {x,y,u,v}=action;
+    c.setLineDash([5,3]);c.strokeStyle="#085fb3";c.lineWidth=1.5;
+    c.fillStyle="#0860c81c";c.fillRect(x,y,u-x,v-y);c.strokeRect(x,y,u-x,v-y);
+  }
+}
+function preview() {
+  const w=$("preview").clientWidth,h=$("preview").clientHeight, c=context("preview",w,h);
+  $("empty").hidden=!!selected.size;
+  if(selected.size) {
+    const items=strokes.filter(s=>selected.has(s.stroke_id));
+    const maxW=items.reduce((m,s)=>Math.max(m,s.diameter),0);
+    const [l,t,r,b]=bounds(items), pad=maxW/2, v=center([l-pad,t-pad,r+pad,b+pad],w,h,9,15);
+    for(const s of items) ink(c,s,v);
+  }
+}
+new ResizeObserver(()=>{
+  const w=$("desk").clientWidth,h=$("desk").clientHeight;
+  if(!w||!h) return;
+  dpr=Math.min(2,window.devicePixelRatio||1);
+  const oldW=W,oldH=H; W=w; H=h;
+  if(view.s===base || !oldW) fit();
+  else {view.x+=(W-oldW)/2;view.y+=(H-oldH)/2;paint()}
+  preview();
+}).observe($("desk"));
+function eligible(s) {return !source || source.stroke_ids.includes(s.stroke_id)}
+function hit(x,y) {
+  let best=8,id=null;
+  for(const s of strokes) {
+    if(!eligible(s)) continue;
+    const [a,b,r,t]=s.b, pad=10/view.s+s.diameter/2;
+    if(x<a-pad||x>r+pad||y<b-pad||y>t+pad) continue;
+    let [px,py]=s.points[0];
+    for(const [qx,qy,w] of s.points) {
+      const dx=qx-px,dy=qy-py,n=dx*dx+dy*dy;
+      const t=n?Math.min(1,Math.max(0,((x-px)*dx+(y-py)*dy)/n)):0;
+      const distance=Math.hypot(x-px-t*dx,y-py-t*dy)*view.s-Math.min(2,w*(s.page_scale||1)*view.s/2);
+      if(distance<best) {best=distance;id=s.stroke_id}
+      px=qx;py=qy;
+    }
+  }
+  return id;
+}
+const pane=$("overlay");
+pane.oncontextmenu=e=>e.preventDefault();
+pane.onwheel=e=>{
+  e.preventDefault();
+  if(!action) zoom(e.deltaY<0?1.2:1/1.2,e.offsetX,e.offsetY);
+};
+pane.onpointerdown=e=>{
+  if(action||busy) return;
+  e.preventDefault();
+  document.activeElement.blur();
+  pane.setPointerCapture(e.pointerId);
+  const x=e.offsetX,y=e.offsetY,kind=e.button!==0||space?"pan":"select";
+  action={x,y,u:x,v:y,kind,id:e.pointerId};
+  $("desk").classList.toggle("pan",kind==="pan");
+};
+pane.onpointermove=e=>{
+  if(!action || e.pointerId!==action.id) return;
+  const x=e.offsetX, y=e.offsetY;
+  if(action.kind==="pan") {view.x+=x-action.u;view.y+=y-action.v;paint()}
+  action.u=x;action.v=y;
+  if(action.kind==="select") overlay();
+};
+function cancel() {action=null;$("desk").classList.remove("pan");overlay()}
+pane.onpointercancel=cancel;
+pane.onpointerup=e=>{
+  if(!action||action.id!==e.pointerId) return;
+  const {x,y,kind}=action;
+  cancel();
+  if(kind==="pan") return;
+  const [l,t,r,b]=[x-view.x,y-view.y,e.offsetX-view.x,e.offsetY-view.y].map(i=>i/view.s);
+  const before=new Set(selected);
+  if(Math.hypot(e.offsetX-x,e.offsetY-y)<4) {
+    const id=hit(r,b);
+    if(id===null) return;
+    if(e.altKey || (!e.shiftKey&&selected.has(id))) selected.delete(id); else selected.add(id);
+  } else {
+    if(!e.altKey&&!e.shiftKey) selected.clear();
+    for(const s of strokes) {
+      if(!eligible(s)) continue;
+      const [x1,y1,x2,y2]=s.b, u=(x1+x2)/2, v=(y1+y2)/2;
+      if(u>=Math.min(l,r)&&u<=Math.max(l,r)&&v>=Math.min(t,b)&&v<=Math.max(t,b)) {
+        if(e.altKey) selected.delete(s.stroke_id); else selected.add(s.stroke_id);
+      }
+    }
+  }
+  if(before.size!==selected.size||[...before].some(i=>!selected.has(i))) {
+    dirty=dirty||!!edit||!!$("label").value;
+  }
+  update();
+};
+$("status").onclick=()=>{$("ids").hidden=!$("ids").hidden; renderIds()};
+function renderIds() {
+  const num=selected.size;
+  if(!num) $("ids").hidden=true;
+  const open=!$("ids").hidden;
+  $("status").disabled=!num;
+  $("status").textContent="Штрихов · "+num+(num?(open?" ▴":" ▾"):"");
+  $("status").setAttribute("aria-expanded",String(open));
+  $("status").title="Убрать отдельный штрих по номеру";
+  if(!open) return;
+  const buttons=[];
+  for(const s of strokes) {
+    const id=s.stroke_id;
+    if(!selected.has(id)) continue;
+    const b=document.createElement("button"), translucent=s.color[3]<1;
+    b.textContent="№ "+id+(translucent?" · полупрозрачный":"")+" ×";
+    if(translucent) b.className="translucent";
+    b.title="Убрать штрих № "+id;
+    b.onclick=()=>{selected.delete(id);hover=null;dirty=dirty||!!edit||!!$("label").value;update()};
+    b.onmouseenter=()=>{hover={bbox:s.b};overlay()};
+    b.onmouseleave=()=>{hover=null;overlay()};
+    buttons.push(b);
+  }
+  $("ids").replaceChildren(...buttons);
+}
+function update() {
+  const num=selected.size;
+  $("formTitle").textContent=edit?"Правка метки":source?"Отдельный знак":hint?"Проверка группы":"Новая метка";
+  renderIds();
+  $("focus").disabled=!num;
+  $("delete").hidden=!edit;
+  $("align").hidden=!edit||edit.level==="char";
+  $("level").disabled=!!source;
+  $("aligned").hidden=!source;
+  $("save").disabled=$("draft").disabled=!num || !$("label").value.trim();
+  if(source) {
+    $("source").textContent=source.label;
+    const used=new Set(records.filter(a=>a.level==="char"&&a.verified).flatMap(a=>a.stroke_ids));
+    $("progress").textContent="Подтверждено штрихов: "+source.stroke_ids.filter(i=>used.has(i)).length+" из "+source.stroke_ids.length;
+  }
+  let note=hint?"Без подписи. "+(hint.reason||"Проверьте границы группы."):"";
+  if(edit) note=edit.verified?"Подтверждена. После правок ещё раз проверьте подпись.":"Черновик. Сверьте подпись и все выделенные штрихи.";
+  if(edit && edit.stroke_ids.some(i=>!strokeMap.has(i))) note="Есть отсутствующие штрихи. Исправьте выбор или удалите метку.";
+  if([...selected].some(id=>strokeMap.get(id).color[3]<1)) {
+    note=(note+" В выделении есть полупрозрачный штрих. Проверьте, не попал ли сюда маркер.").trim();
+  }
+  $("note").hidden=!note; $("note").textContent=note;
+  preview(); overlay();
+}
+function reset() {
+  edit=hint=hover=null;
+  selected.clear();
+  $("label").value=""; $("level").value="char";
+  dirty=false;
+  update(); list();
+}
+function clearSelection() {if(discard()) {source=null;reset()}}
+$("clear").onclick=clearSelection;
+$("level").onchange=()=>{dirty=true;update()};
+$("label").oninput=()=>{
+  dirty=true;
+  $("save").disabled=$("draft").disabled=!selected.size || !$("label").value.trim();
+};
+function choose(a,proposed) {
+  if(!discard()) return;
+  source=null;hover=null;
+  edit=proposed?null:a;hint=proposed?a:null;
+  selected=new Set(a.stroke_ids.filter(i=>strokeMap.has(i)));
+  $("label").value=a.label||""; $("level").value=a.level||"fragment";
+  dirty=false;
+  update();list();focus([...selected]);
+  $("label").focus({preventScroll:true});
+}
+$("align").onclick=()=>{
+  if(!edit || !discard()) return;
+  source=edit; reset(); focus(source.stroke_ids);
+};
+$("stop").onclick=clearSelection;
+function list() {
+  const nodes=document.createDocumentFragment(), f=$("filter").value;
+  let n=0;
+  for(const a of hintMode?suggestions:records) {
+    const type=a.level||"fragment";
+    if(f && type!==f) continue;
+    if($("uncertain").checked && !(hintMode?a.uncertain:!a.verified)) continue;
+    n++;
+    const el=document.createElement("button"),title=document.createElement("strong"),sub=document.createElement("span");
+    const text=document.createElement("span"),tag=document.createElement("span");
+    el.className="entry"+((edit===a||hint===a)?" active":"");
+    text.className="grow";sub.className="sub";
+    title.textContent=hintMode?levels[type]+" № "+a.segment_id:a.label;
+    sub.textContent=(hintMode?(a.reason||"Геометрическая группа"):levels[type])+" · штрихов "+a.stroke_ids.length;
+    el.title=title.textContent+" — "+sub.textContent;
+    tag.className="tag"+(a.verified?" ok":"");
+    tag.textContent=hintMode?(a.uncertain?"Проверить":"Группа"):(a.verified?"Готово":"Черновик");
+    text.append(title,sub);el.append(text,tag);
+    el.onclick=()=>choose(a,hintMode);
+    el.onmouseenter=()=>{hover=a;overlay()};
+    el.onmouseleave=()=>{hover=null;overlay()};
+    nodes.append(el);
+  }
+  if(!n) {
+    const p=document.createElement("p");
+    p.textContent=f||$("uncertain").checked?"По этим условиям ничего нет.":hintMode?"На странице нет подсказок.":"Здесь появятся метки этой страницы. Начните с отдельного символа.";
+    nodes.append(p);
+  }
+  const pos=$("list").scrollTop;
+  $("list").replaceChildren(nodes); $("list").scrollTop=pos;
+}
+function tab(mode) {
+  hintMode=mode; hover=null;
+  $("manual").setAttribute("aria-pressed",String(!mode));
+  $("hints").setAttribute("aria-pressed",String(mode));
+  $("filterLabel").textContent=mode?"Сомнительные":"Черновики";
+  $("filter").value=""; $("uncertain").checked=false;
+  $("list").scrollTop=0;list();overlay();
+}
+$("manual").onclick=()=>tab(false);
+$("hints").onclick=()=>tab(true);
+$("filter").onchange=$("uncertain").onchange=()=>{hover=null;$("list").scrollTop=0;list();overlay()};
+function commit(route,verified=false) {
+  if(route==="delete" && (!edit || !confirm("Удалить метку «"+edit.label+"»?"))) return;
+  if(route==="undo" && !discard()) return;
+  task(async()=>{
+    const result=await call(route,{document:doc,page,version,index:edit?.index,parent:source?.index,
+      stroke_ids:[...selected],level:$("level").value,label:$("label").value,verified});
+    if(result.document!==doc||result.page!==page) await openPage(result.document,result.page);
+    else {
+      state(result);
+      if(route!=="save") source=null;
+      reset();
+    }
+    message(route==="save"?(verified?"Метка подтверждена и сохранена":"Черновик сохранён"):route==="undo"?"Действие отменено":"Метка удалена");
+  });
+}
+$("save").onclick=()=>commit("save",true);
+$("draft").onclick=()=>commit("save",false);
+$("delete").onclick=()=>commit("delete");
+$("undo").onclick=()=>commit("undo");
+document.onkeydown=e=>{
+  if(busy||$("guide").open||e.isComposing||e.repeat) return;
+  const typing=e.target.matches("textarea,input,select");
+  if(e.key==="Escape") {if(action) cancel();else clearSelection()}
+  else if(e.ctrlKey&&e.key==="Enter") {e.preventDefault();$("save").click()}
+  else if(!typing && e.code==="KeyZ" && e.ctrlKey) {e.preventDefault();$("undo").click()}
+  else if(!typing && e.code==="Space"&&!e.target.matches("button")) {space=true;e.preventDefault()}
+};
+document.onkeyup=e=>{if(e.code==="Space") space=false};
+window.onblur=()=>{space=false;if(action) cancel()};
+window.onbeforeunload=e=>{if(dirty||busy) {e.preventDefault();e.returnValue=""}};
+task(async()=>{
+  const data=await call("init");
+  docs=new Map(data.docs);
+  for(const d of docs.keys()) $("doc").add(new Option(d,d));
+  await openPage(data.document,data.page);
+});
+</script>
+</body>
+</html>
