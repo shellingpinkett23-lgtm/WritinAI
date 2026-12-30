@@ -2,11 +2,17 @@
 
 ## Запуск
 
-В папке с `compose.yaml` выполните одну команду. Нужен Docker Engine с Linux-контейнерами amd64, Compose v2 и BuildKit. В Windows запустите Docker Desktop в режиме Linux. При первой сборке нужен интернет для образа и пакетов.
+Программа учится рисовать отдельные символы по траекториям пера. Демо само создаёт 54 учебных знака и обучает модель на CPU.
+
+Понадобятся Git и Docker с поддержкой Linux amd64, Compose и BuildKit. В Windows запустите Docker Desktop в режиме Linux. Для первой сборки нужен интернет.
 
 ```sh
+git clone https://github.com/shellingpinkett23-lgtm/WritinAI.git
+cd WritinAI
 docker compose up --build
 ```
+
+Если проект уже распакован, откройте терминал в папке с `compose.yaml` и выполните последнюю команду.
 
 Дождитесь строки `LiT TiL` и завершения `demo` с кодом 0. Откройте `output/demo/run-…/generated.svg` в браузере. В строке шесть букв с пробелом посередине и две отдельные точки над `i`. В этой же папке лежат ещё три файла.
 
@@ -34,7 +40,7 @@ docker compose up --build --exit-code-from demo demo
 docker compose down --remove-orphans
 ```
 
-Сервис `tests` запускает `python -m unittest discover -v`. В этой версии ожидаются 40 тестов и `OK`. Сервис `smoke` отдельно запускает `python smoke_ml.py`. Найдите в выводе `SYNTHETIC smoke OK`, `"resumed": true` и `"epoch": 4`. Это три эпохи, загрузка состояния и ещё одна эпоха.
+Сервис `tests` запускает `python -m unittest discover -v`. В конце вывода проверьте число выполненных тестов и строку `OK`. Сервис `smoke` отдельно запускает `python smoke_ml.py`. Найдите в выводе `SYNTHETIC smoke OK`, `"resumed": true` и `"epoch": 4`. Это три эпохи, загрузка состояния и ещё одна эпоха.
 
 Чтобы прервать запуск, нажмите Ctrl+C. Последняя команда удаляет контейнеры проекта. Папки с рисунками остаются на компьютере. Если команда `docker version` показывает только Client, проверьте, запущен ли доступный Engine. Разбор конфигурации через `config` работает и без него.
 
@@ -56,7 +62,7 @@ GRU получает букву и положение точки внутри т
 
 ## Git и сборка
 
-В ZIP лежат готовые файлы без каталога `.git`. Если есть отдельный комплект истории, его можно развернуть в новую папку командой `git clone -b feature/compose-check WritinAI-history.bundle WritinAI-review`. Исходное дерево доступно через `origin/main` внутри этой локальной копии. Посмотрите `git log --oneline --all` и `git diff --stat origin/main...HEAD`. Клонирование из файла не публикует проект.
+Git хранит историю проекта. Для новой задачи создайте ветку от актуальной `main`, например `git switch -c feature/preview`. Перед слиянием откройте pull request, проверьте изменения и дождитесь прохождения CI. Историю веток можно посмотреть командой `git log --oneline --graph --all`.
 
 Перед коммитом проверьте `git status --short`, `git check-ignore -v .env dataset/annotations.jsonl checkpoints/last.pt` и `git diff --cached --check`. В `.gitignore` исключены личные файлы и результаты. Файл `.dockerignore` отдельно ограничивает содержимое контекста сборки.
 
