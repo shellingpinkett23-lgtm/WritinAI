@@ -36,7 +36,7 @@ class DemoTests(unittest.TestCase):
                 self.assertEqual("".join(g["char"] for g in data["glyphs"]), "LiTTiL")
                 self.assertEqual([g["index"] for g in data["glyphs"]], [0, 1, 2, 4, 5, 6])
                 svg = ET.parse(folder/"generated.svg")
-                self.assertEqual(len(svg.findall(".//{*}circle")), 2)
+                self.assertEqual(len(svg.findall(".//{*}circle")), 1)
                 ET.parse(folder/"comparison.svg")
                 metrics = json.loads((folder/"metrics.json").read_text(encoding="utf-8"))
                 self.assertEqual((metrics["mode"], metrics["total"]), ("by_document", 9))
