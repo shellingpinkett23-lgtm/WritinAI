@@ -6,7 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1
 
 COPY requirements-linux.lock ./
 RUN --mount=type=cache,target=/root/.cache/pip \
-    python -m pip install --require-hashes -r requirements-linux.lock && \
+    python -m pip install --disable-pip-version-check --require-hashes -r requirements-linux.lock && \
     python -m pip check && \
     python -c "import torch; assert torch.version.cuda is None; print(torch.__version__)"
 

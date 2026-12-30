@@ -31,9 +31,11 @@
 __pycache__/
 .venv/
 .env*
-*secret*
-*credential*
-*token*
+*[Ss][Ee][Cc][Rr][Ee][Tt]*
+*[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll]*
+*[Tt][Oo][Kk][Ee][Nn]*
+*[Kk][Ee][Yy]*
+*[Bb][Aa][Cc][Kk][Uu][Pp]*
 *.pem
 *.key
 *.goodnotes
