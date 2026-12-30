@@ -7,7 +7,7 @@ from pathlib import Path
 
 from hw.ml import check_checkpoint, dump, prepare, save_text, train
 from hw.ml_render import evaluate, generate
-from hw.synthetic import fixture
+from hw.synthetic import check_split, fixture
 
 
 def smoke(out, epochs=3):
@@ -20,12 +20,15 @@ def smoke(out, epochs=3):
               "Искусственные ломаные L, T, i для проверки кода.\n"
               "Личные конспекты и разметка в этом запуске не использовались.\n")
     m = prepare(source, prepared, synthetic=True)
+    check_split(m)
     train(prepared, run, epochs=epochs, verbose=False)
     checkpoint = run/"last.pt"
     before = check_checkpoint(checkpoint)
     train(prepared, run, epochs=1, resume=checkpoint, verbose=False)
     after = check_checkpoint(checkpoint)
-    if not before["synthetic"] or after["epoch"] != epochs+1:
+    if (not before["synthetic"] or not after["synthetic"] or before["epoch"] != epochs
+            or after["epoch"] != before["epoch"]+1
+            or before["manifest_sha256"] != after["manifest_sha256"]):
         raise RuntimeError("Некорректное продолжение обучения.")
     result = generate("LiT TiL", checkpoint, root/"generated.svg", seed=17)
     if "".join(c["char"] for c in result["glyphs"]) != "LiTTiL":

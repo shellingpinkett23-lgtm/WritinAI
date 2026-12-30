@@ -217,13 +217,13 @@ def create_server(editor):
     return server, f"http://{host}/{secret}"
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Локальный редактор рукописных штрихов")
     parser.add_argument("--document", help="Имя документа целиком")
     parser.add_argument("--page", type=int, help="Номер страницы, начиная с 1")
     parser.add_argument("--no-browser", action="store_true", help="Только показать адрес")
     parser.add_argument("--demo", action="store_true", help="Открыть временный пример L, T, i")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     try:
         if args.demo:
             from .synthetic import fixture

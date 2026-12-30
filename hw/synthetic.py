@@ -36,3 +36,12 @@ def fixture(folder, verified=True):
                                    bbox=[x0-1, y0-1, x0+21, y0+21]))
     (folder/"strokes.jsonl.gz").write_bytes(gzip.compress(("\n".join(lines)+"\n").encode(), mtime=0))
     write_labels(folder/"annotations.jsonl", labels)
+
+
+def check_split(manifest):
+    expected = {"train": 12, "val": 3, "test": 3}
+    pages = [[f"SYNTHETIC_{i}", 1, name] for i, name in enumerate(expected)]
+    counts = {name: dict.fromkeys("LTi", n) for name, n in expected.items()}
+    if (not manifest["synthetic"] or manifest["mode"] != "by_document"
+            or manifest["pages"] != pages or manifest["counts"] != counts):
+        raise ValueError("Ожидались три отдельных документа и 36/9/9 символов.")

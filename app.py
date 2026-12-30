@@ -13,6 +13,11 @@ SCRIPTS = dict(demo="demo", extract="extract_strokes", view="visualize", segment
 
 
 def run():
+    if sys.argv[1:2] == ["annotate"]:
+        # Редактор сам обрабатывает Ctrl+C и удаляет временную разметку.
+        from hw.editor import main
+        main(sys.argv[2:])
+        return 0
     if len(sys.argv)>1 and sys.argv[1] in SCRIPTS:
         script = store.ROOT/(SCRIPTS[sys.argv[1]]+".py")
         return subprocess.call([sys.executable, "-X", "utf8", str(script), *sys.argv[2:]])

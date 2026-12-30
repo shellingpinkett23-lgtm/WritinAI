@@ -3,14 +3,18 @@ services:
     image: writinai:local
     pull_policy: build
     platform: linux/amd64
+    network_mode: none
     build: .
+    command: ["python", "docker_demo.py"]
     volumes:
+      - ./compose.yaml:/run/writinai-compose.yaml:ro
       - ./output/demo:/app/output/demo
 
   tests:
     image: writinai:local
     pull_policy: never
     platform: linux/amd64
+    network_mode: none
     profiles: [check]
     command: ["python", "-m", "unittest", "discover", "-v"]
 
@@ -18,5 +22,6 @@ services:
     image: writinai:local
     pull_policy: never
     platform: linux/amd64
+    network_mode: none
     profiles: [check]
     command: ["python", "smoke_ml.py"]
