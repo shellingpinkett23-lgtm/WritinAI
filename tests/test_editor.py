@@ -116,13 +116,13 @@ class EditorTests(unittest.TestCase):
             thread = Thread(target=server.serve_forever, kwargs={"poll_interval": .025}, daemon=True)
             thread.start()
             try:
-                def query(method, path, **changes):
+                def query(method, path, body=b"{}", **changes):
                     headers = {"Host": u.netloc, "Origin": "http://" + u.netloc,
                                "X-Editor-Key": u.path[1:], "Content-Type": "application/json"}
                     headers.update(changes)
                     c = HTTPConnection(u.hostname, u.port, timeout=4)
                     try:
-                        c.request(method, path, "{}", headers)
+                        c.request(method, path, body, headers)
                         response = c.getresponse()
                         return response.status, response.read()
                     finally:
@@ -135,6 +135,25 @@ class EditorTests(unittest.TestCase):
                 self.assertEqual(json.loads(data)["document"], self.doc)
                 for key in ("Host", "Origin", "X-Editor-Key", "Content-Type"):
                     self.assertEqual(query("POST", "/init", **{key: "invalid"})[0], 403)
+                scope = json.dumps(self.key).encode()
+                status, page = query("POST", "/page", scope)
+                self.assertEqual(status, 200)
+                before = json.loads(page)
+                save = json.dumps(dict(self.key, label="i", level="char", verified=True,
+                                       stroke_ids=[10, 11], version=before["version"])).encode()
+                self.assertEqual(query("POST", "/save", save, **{"X-Editor-Key": "invalid"})[0], 403)
+                self.assertEqual(query("POST", "/save", b'{"version":')[0], 400)
+                self.assertFalse((store.DS / store.ANN).exists())
+                status, data = query("POST", "/save", save)
+                self.assertEqual(status, 200)
+                saved, = store.read_annotations()
+                self.assertEqual((saved["label"], saved["stroke_ids"]), ("i", [10, 11]))
+                self.assertTrue(saved["verified"])
+                undo = json.dumps(dict(self.key, version=json.loads(data)["version"])).encode()
+                status, data = query("POST", "/undo", undo)
+                self.assertEqual(status, 200)
+                self.assertEqual(json.loads(data)["records"], before["records"])
+                self.assertEqual(store.read_annotations(), [])
             finally:
                 server.shutdown()
                 thread.join(timeout=3)
